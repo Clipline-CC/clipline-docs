@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+  # Clipline Cloud versions in the docs are resolved at build time. Poll for a new Cloud release and
+  # rebuild only when the published site documents an older one.
+  schedule:
+    - cron: "23 * * * *"
 
 permissions:
   contents: read
@@ -16,8 +20,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  freshness:
+    name: Check Clipline Cloud release
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.compare.outputs.stale }}
+    steps:
+      - name: Compare latest release with the published docs
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="$(gh api repos/Clipline-CC/clipline-cloud/releases/latest --jq .tag_name)"
+          published="$(curl -fsSL https://dain98.github.io/clipline-docs/cloud-release.json | jq -r .tag || echo none)"
+          echo "Latest Clipline Cloud release: ${latest}; docs document: ${published}"
+          if [ "${latest}" != "${published}" ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build Docusaurus
+    needs: freshness
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.freshness.outputs.stale == 'true') }}
     runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
@@ -35,6 +62,8 @@ jobs:
         run: npm ci
 
       - name: Build website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
 
       - name: Configure GitHub Pages

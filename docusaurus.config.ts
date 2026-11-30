@@ -1,137 +1,147 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {
+  cloudReleaseManifestPlugin,
+  remarkCloudRelease,
+  resolveCloudRelease,
+} from './src/cloudRelease';
 
-const config: Config = {
-  title: 'Clipline',
-  tagline: 'Documentation for Clipline',
-  favicon: 'img/clipline-mark.svg',
-  url: 'https://dain98.github.io',
-  baseUrl: '/clipline-docs/',
-  organizationName: 'dain98',
-  projectName: 'clipline-docs',
-  deploymentBranch: 'gh-pages',
-  trailingSlash: false,
+export default async function createConfig(): Promise<Config> {
+  const cloudRelease = await resolveCloudRelease();
 
-  onBrokenLinks: 'throw',
-  markdown: {
-    hooks: {
-      onBrokenMarkdownLinks: 'warn',
-    },
-  },
+  return {
+    title: 'Clipline',
+    tagline: 'Documentation for Clipline',
+    favicon: 'img/clipline-mark.svg',
+    url: 'https://dain98.github.io',
+    baseUrl: '/clipline-docs/',
+    organizationName: 'dain98',
+    projectName: 'clipline-docs',
+    deploymentBranch: 'gh-pages',
+    trailingSlash: false,
 
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en'],
-  },
-
-  presets: [
-    [
-      'classic',
-      {
-        docs: {
-          routeBasePath: '/',
-          sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/dain98/clipline-docs/edit/main/',
-        },
-        blog: false,
-        theme: {
-          customCss: './src/css/custom.css',
-        },
-      } satisfies Preset.Options,
-    ],
-  ],
-
-  themeConfig: {
-    colorMode: {
-      respectPrefersColorScheme: true,
-    },
-    navbar: {
-      title: 'Clipline',
-      logo: {
-        alt: 'Clipline mark',
-        src: 'img/clipline-mark.svg',
+    onBrokenLinks: 'throw',
+    markdown: {
+      hooks: {
+        onBrokenMarkdownLinks: 'warn',
       },
-      items: [
-        {
-          type: 'docSidebar',
-          sidebarId: 'docs',
-          position: 'left',
-          label: 'Docs',
-        },
-        {
-          href: 'https://github.com/dain98/clipline-docs',
-          label: 'Docs GitHub',
-          position: 'right',
-        },
-        {
-          href: 'https://github.com/dain98/clipline',
-          label: 'Clipline GitHub',
-          position: 'right',
-        },
-      ],
     },
-    footer: {
-      style: 'dark',
-      links: [
-        {
-          title: 'Docs',
-          items: [
-            {
-              label: 'Overview',
-              to: '/',
-            },
-            {
-              label: 'Install',
-              to: '/desktop/install',
-            },
-            {
-              label: 'Recording',
-              to: '/desktop/recording',
-            },
-            {
-              label: 'Review and trim',
-              to: '/desktop/review-and-trim',
-            },
-            {
-              label: 'Compatibility',
-              to: '/reference/compatibility',
-            },
-            {
-              label: 'Clipline Cloud Railway',
-              to: '/clipline-cloud/railway',
-            },
-            {
-              label: 'Clipline Cloud self hosting',
-              to: '/clipline-cloud/self-hosting',
-            },
-            {
-              label: 'Developers',
-              to: '/developers/local-development',
-            },
-          ],
-        },
-        {
-          title: 'Project',
-          items: [
-            {
-              label: 'Clipline repository',
-              href: 'https://github.com/dain98/clipline',
-            },
-            {
-              label: 'Docs repository',
-              href: 'https://github.com/dain98/clipline-docs',
-            },
-          ],
-        },
-      ],
-      copyright: `Copyright © ${new Date().getFullYear()} Clipline.`,
-    },
-    prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
-    },
-  } satisfies Preset.ThemeConfig,
-};
 
-export default config;
+    i18n: {
+      defaultLocale: 'en',
+      locales: ['en'],
+    },
+
+    plugins: [() => cloudReleaseManifestPlugin(cloudRelease)],
+
+    presets: [
+      [
+        'classic',
+        {
+          docs: {
+            routeBasePath: '/',
+            sidebarPath: './sidebars.ts',
+            editUrl: 'https://github.com/dain98/clipline-docs/edit/main/',
+            remarkPlugins: [[remarkCloudRelease, {release: cloudRelease}]],
+          },
+          blog: false,
+          theme: {
+            customCss: './src/css/custom.css',
+          },
+        } satisfies Preset.Options,
+      ],
+    ],
+
+    themeConfig: {
+      colorMode: {
+        respectPrefersColorScheme: true,
+      },
+      navbar: {
+        title: 'Clipline',
+        logo: {
+          alt: 'Clipline mark',
+          src: 'img/clipline-mark.svg',
+        },
+        items: [
+          {
+            type: 'docSidebar',
+            sidebarId: 'docs',
+            position: 'left',
+            label: 'Docs',
+          },
+          {
+            href: 'https://github.com/dain98/clipline-docs',
+            label: 'Docs GitHub',
+            position: 'right',
+          },
+          {
+            href: 'https://github.com/dain98/clipline',
+            label: 'Clipline GitHub',
+            position: 'right',
+          },
+        ],
+      },
+      footer: {
+        style: 'dark',
+        links: [
+          {
+            title: 'Docs',
+            items: [
+              {
+                label: 'Overview',
+                to: '/',
+              },
+              {
+                label: 'Install',
+                to: '/desktop/install',
+              },
+              {
+                label: 'Recording',
+                to: '/desktop/recording',
+              },
+              {
+                label: 'Review and trim',
+                to: '/desktop/review-and-trim',
+              },
+              {
+                label: 'Compatibility',
+                to: '/reference/compatibility',
+              },
+              {
+                label: 'Clipline Cloud Railway',
+                to: '/clipline-cloud/railway',
+              },
+              {
+                label: 'Clipline Cloud self hosting',
+                to: '/clipline-cloud/self-hosting',
+              },
+              {
+                label: 'Developers',
+                to: '/developers/local-development',
+              },
+            ],
+          },
+          {
+            title: 'Project',
+            items: [
+              {
+                label: 'Clipline repository',
+                href: 'https://github.com/dain98/clipline',
+              },
+              {
+                label: 'Docs repository',
+                href: 'https://github.com/dain98/clipline-docs',
+              },
+            ],
+          },
+        ],
+        copyright: `Copyright © ${new Date().getFullYear()} Clipline.`,
+      },
+      prism: {
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
+      },
+    } satisfies Preset.ThemeConfig,
+  };
+}
