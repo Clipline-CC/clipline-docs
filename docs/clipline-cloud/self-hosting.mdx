@@ -13,15 +13,20 @@ For the easiest managed setup, start with the [Railway guide](/clipline-cloud/ra
 for Docker Compose, VPS, and lower-level self-hosting setups.
 
 The current release is
-[`v1.2.24`](https://github.com/dain98/clipline-cloud/releases/tag/v1.2.24), published as:
+[`@@CLOUD_TAG@@`](https://github.com/Clipline-CC/clipline-cloud/releases/tag/@@CLOUD_TAG@@), published as:
 
 ```text
-ghcr.io/dain98/clipline-cloud:1.2.24
+ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@
 ```
 
 For production change control, prefer pinning `CLIPLINE_IMAGE` to a released tag such as
-`ghcr.io/dain98/clipline-cloud:1.2.24` so upgrades and rollbacks are deliberate. `latest` is fine
-for local testing or intentionally auto-updating installs.
+`ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@` so upgrades and rollbacks are deliberate.
+`latest` is fine for local testing or intentionally auto-updating installs.
+
+:::note
+Images moved from `ghcr.io/dain98/clipline-cloud` to `ghcr.io/clipline-cc/clipline-cloud`. The old
+location no longer receives releases, so update `CLIPLINE_IMAGE` if your install still uses it.
+:::
 
 ## Choose a deployment shape
 
@@ -42,6 +47,9 @@ production object storage.
 ## Requirements
 
 - Docker with Compose v2, using `docker compose`.
+- A Linux host kernel with Landlock ABI 3, normally Linux 6.2 or newer. Media workers sandbox FFmpeg
+  with Landlock and refuse to start without it; keep Docker's default seccomp profile or one that
+  allows the Landlock syscalls.
 - A public HTTPS URL for real use.
 - A stable session secret that survives restarts.
 - Durable storage for both the database and media.
@@ -72,18 +80,20 @@ sudo chmod 400 secrets/session_secret.txt
 sudo chown -R 10001:10001 /mnt/core/cldata
 
 curl -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/dain98/clipline-cloud/main/deploy/compose/docker-compose.standalone.yml
+  https://raw.githubusercontent.com/Clipline-CC/clipline-cloud/@@CLOUD_TAG@@/deploy/compose/docker-compose.standalone.yml
 curl -fsSLo .env \
-  https://raw.githubusercontent.com/dain98/clipline-cloud/main/deploy/compose/standalone.env.example
+  https://raw.githubusercontent.com/Clipline-CC/clipline-cloud/@@CLOUD_TAG@@/deploy/compose/standalone.env.example
 ```
 
 Edit `.env` before first start:
 
 ```env
-CLIPLINE_IMAGE=ghcr.io/dain98/clipline-cloud:1.2.24
+CLIPLINE_IMAGE=ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@
 CLIPLINE_PUBLIC_URL=https://clips.example.com
 CLIPLINE_HTTP_PORT=8080
 CLIPLINE_BOOTSTRAP_ADMIN_USERNAME=admin
+# Optional: free key from https://www.steamgriddb.com/profile/preferences/api for game artwork
+CLIPLINE_STEAMGRIDDB_API_KEY=
 CLIPLINE_TRUSTED_PROXY_HOPS=
 CLIPLINE_VIDEO_OPTIMIZATION=off
 ```
@@ -122,10 +132,10 @@ proxy IP address. Forwarded headers are ignored unless the socket peer is truste
 If you do not already have a proxy, use the bundled Caddy profile from a clone of the Cloud repo:
 
 ```sh
-git clone https://github.com/dain98/clipline-cloud.git
+git clone --branch @@CLOUD_TAG@@ https://github.com/Clipline-CC/clipline-cloud.git
 cd clipline-cloud/deploy/compose
 
-CLIPLINE_IMAGE=ghcr.io/dain98/clipline-cloud:1.2.24 \
+CLIPLINE_IMAGE=ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@ \
 CLIPLINE_DOMAIN=clips.example.com \
 CLIPLINE_ACME_EMAIL=you@example.com \
 docker compose -f docker-compose.caddy.yml up -d
@@ -171,7 +181,7 @@ To split jobs into a worker container, set the web container to `web` and enable
 `worker` profile:
 
 ```sh
-CLIPLINE_IMAGE=ghcr.io/dain98/clipline-cloud:1.2.24 \
+CLIPLINE_IMAGE=ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@ \
 CLIPLINE_WEB_PROCESS_ROLE=web \
 docker compose -f docker-compose.postgres.yml --profile worker up -d
 ```
@@ -208,15 +218,24 @@ Before upgrading, back up first, change `CLIPLINE_IMAGE` to the new release tag,
 container:
 
 ```sh
-CLIPLINE_IMAGE=ghcr.io/dain98/clipline-cloud:<new-tag> docker compose up -d
+CLIPLINE_IMAGE=ghcr.io/clipline-cc/clipline-cloud:<new-tag> docker compose up -d
 ```
 
-Keep the previous image tag available until the new release is verified.
+Keep the previous image tag available until the new release is verified. Release notes for every
+version are on the [releases page](https://github.com/Clipline-CC/clipline-cloud/releases).
+
+## Game artwork (optional)
+
+Clipline Cloud can fetch cover art, banners, and icons for the games your clips report from
+SteamGridDB. Get a free key from [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api),
+set `CLIPLINE_STEAMGRIDDB_API_KEY` in `.env`, and recreate the container with
+`docker compose up -d`. Without
+a key, games show their name and a colored initial instead.
 
 ## More detail
 
 - [Railway guide](/clipline-cloud/railway)
-- [Clipline Cloud repository](https://github.com/dain98/clipline-cloud)
-- [Full deployment guide](https://github.com/dain98/clipline-cloud/blob/main/docs/cloud/deployment-guide.md)
-- [Deployment operations runbook](https://github.com/dain98/clipline-cloud/blob/main/docs/cloud/deployment-operations.md)
-- [Latest release](https://github.com/dain98/clipline-cloud/releases/latest)
+- [Clipline Cloud repository](https://github.com/Clipline-CC/clipline-cloud)
+- [Full deployment guide](https://github.com/Clipline-CC/clipline-cloud/blob/main/docs/cloud/deployment-guide.md)
+- [Deployment operations runbook](https://github.com/Clipline-CC/clipline-cloud/blob/main/docs/cloud/deployment-operations.md)
+- [Latest release](https://github.com/Clipline-CC/clipline-cloud/releases/latest)

@@ -6,7 +6,7 @@ sidebar_position: 2
 slug: /developers/github-pages
 ---
 
-This documentation site lives in `dain98/clipline-docs`. It is built with Docusaurus and published
+This documentation site lives in `Clipline-CC/clipline-docs`. It is built with Docusaurus and published
 through GitHub Pages project hosting at `/clipline-docs/`.
 
 ## Local docs development
@@ -28,13 +28,24 @@ Preview the production build locally:
 npm run serve
 ```
 
+## Clipline Cloud versions
+
+Do not hard-code Clipline Cloud versions in docs pages. Write `@@!CLOUD_VERSION@@` (currently
+`@@CLOUD_VERSION@@`), `@@!CLOUD_MINOR@@` (`@@CLOUD_MINOR@@`), or `@@!CLOUD_TAG@@` (`@@CLOUD_TAG@@`) in
+text, code blocks, or link URLs. At build time `src/cloudRelease.ts` resolves the latest
+`Clipline-CC/clipline-cloud` release and substitutes it. To show a token literally, as this page
+does, put `!` right after its opening `@@`. Set `CLIPLINE_CLOUD_TAG=vX.Y.Z` to build against a
+specific release or offline.
+
 ## Repository settings
 
-In GitHub, open **Settings > Pages** for `dain98/clipline-docs` and set **Build and deployment > Source** to **GitHub Actions**.
+In GitHub, open **Settings > Pages** for `Clipline-CC/clipline-docs` and set **Build and deployment > Source** to **GitHub Actions**.
 
 ## Automatic deployment
 
 The deployment workflow runs on pushes to `main` and can also be started manually from the Actions tab.
+It also runs hourly: a `freshness` job compares the latest Clipline Cloud release with the published
+`cloud-release.json` and rebuilds only when the site is behind.
 
 ```text
 .github/workflows/deploy.yml
@@ -52,5 +63,5 @@ Docusaurus still includes the standard deploy command if you intentionally want 
 `gh-pages` branch manually. The repository's normal path is the workflow above.
 
 ```bash
-GIT_USER=dain98 npm run deploy
+GIT_USER=<your-github-username> npm run deploy
 ```

@@ -12,21 +12,24 @@ or managing Docker Compose files.
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/clipline-cloud?referralCode=OIcwSe&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 The latest Clipline Cloud release is
-[`v1.2.24`](https://github.com/dain98/clipline-cloud/releases/tag/v1.2.24). The release publishes
-`ghcr.io/dain98/clipline-cloud:1.2.24`, `ghcr.io/dain98/clipline-cloud:1.2`, and
-`ghcr.io/dain98/clipline-cloud:latest`.
+[`@@CLOUD_TAG@@`](https://github.com/Clipline-CC/clipline-cloud/releases/tag/@@CLOUD_TAG@@). It is
+published as `ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_VERSION@@`,
+`ghcr.io/clipline-cc/clipline-cloud:@@CLOUD_MINOR@@`, and `ghcr.io/clipline-cc/clipline-cloud:latest`.
 
-The Railway template can use `latest` for the easy managed path. If you want strict change control,
-pin a released image tag in a Docker Compose or VPS deployment.
+The Railway template runs `latest`, so a new deploy or a redeploy always picks up the newest release.
+If you want strict change control, pin a released image tag in a
+[Docker Compose or VPS deployment](/clipline-cloud/self-hosting) instead.
 
 ## Before you start
 
 You need:
 
 - A Railway account.
-- A first owner password for the `admin` account.
+- A first owner password for the `admin` account, at least 8 characters long.
 - The [Clipline desktop app](https://github.com/dain98/clipline) for uploading clips.
 - Optional: a custom domain for public clip links and embeds.
+- Optional: a free [SteamGridDB API key](https://www.steamgriddb.com/profile/preferences/api) for
+  automatic game artwork.
 
 The Railway template should create these services:
 
@@ -40,9 +43,12 @@ The Railway template should create these services:
 
 1. Click **Deploy on Railway** above.
 2. Sign in to Railway and create the project.
-3. Enter `CLIPLINE_BOOTSTRAP_ADMIN_PASSWORD`.
-4. Start the deployment.
-5. Wait for the Clipline Cloud service, Postgres service, and Bucket service to finish deploying.
+3. Enter `CLIPLINE_BOOTSTRAP_ADMIN_PASSWORD`, at least 8 characters.
+4. Optional: enter `CLIPLINE_STEAMGRIDDB_API_KEY`, or leave it blank and add it later.
+5. Start the deployment.
+6. Wait for the Clipline Cloud service, Postgres service, and Bucket service to finish deploying.
+   On a fresh project the app waits up to two minutes for Postgres to finish starting before it
+   reports ready.
 
 When deployment finishes, open the Clipline Cloud public domain from Railway. Sign in as:
 
@@ -51,7 +57,9 @@ Username: admin
 Password: <the CLIPLINE_BOOTSTRAP_ADMIN_PASSWORD value>
 ```
 
-Change the owner password after first login, then create normal users from the admin UI.
+Change the owner password after first login, then create normal users from the admin UI. If the
+password you entered was shorter than 8 characters, it still works for this first login, and Clipline
+Cloud then asks you to choose a longer one.
 
 ## Expected wiring
 
@@ -105,6 +113,18 @@ You do not need to set a custom-domain environment variable. Railway provides th
 information to the service; redeploying lets Clipline Cloud pick up the updated public address for
 desktop client connections, share links, embeds, and callbacks.
 
+## Game artwork (optional)
+
+With a SteamGridDB API key, Clipline Cloud fetches cover art, banners, and icons for the games your
+clips report, and admins can pick artwork under **Admin > Game categories**. Without a key, games
+show their name and a colored initial instead; everything else works the same.
+
+To add a key later:
+
+1. Get a free key from [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api).
+2. Open the `dain98/clipline-cloud:latest` service in Railway and go to **Variables**.
+3. Set `CLIPLINE_STEAMGRIDDB_API_KEY` to the key and deploy the change.
+
 ## Health checks
 
 Use these routes after deployment:
@@ -129,6 +149,9 @@ recent audit entries.
 | Share links use the wrong host | Confirm the custom domain is attached under **Settings > Networking > Custom Domain**, then redeploy the Clipline Cloud service. |
 | Desktop app cannot connect | Check `/readyz`, then confirm the desktop app is using the same public HTTPS URL. |
 | First login fails | Confirm the password entered during deploy, or redeploy/reset with a known owner password. |
+| First login asks for a new password | The deploy password was shorter than 8 characters. Choose a new password of at least 8 characters to continue. |
+| The first deploy never becomes healthy | Open the Clipline Cloud service's deploy logs. `database.connect_retry` lines mean Postgres is still starting; the app keeps retrying for two minutes, so wait or redeploy once Postgres shows as active. A `failed to connect database` error after that means the Postgres variables are wrong. |
+| Games show initials instead of artwork | SteamGridDB is optional. Add `CLIPLINE_STEAMGRIDDB_API_KEY` as described in [Game artwork](#game-artwork-optional). |
 
 For lower-level Docker Compose and VPS installs, use the
 [self-hosting guide](/clipline-cloud/self-hosting).
