@@ -47,6 +47,9 @@ production object storage.
 ## Requirements
 
 - Docker with Compose v2, using `docker compose`.
+- A Linux host kernel with Landlock ABI 3, normally Linux 6.2 or newer. Media workers sandbox FFmpeg
+  with Landlock and refuse to start without it; keep Docker's default seccomp profile or one that
+  allows the Landlock syscalls.
 - A public HTTPS URL for real use.
 - A stable session secret that survives restarts.
 - Durable storage for both the database and media.
@@ -225,8 +228,8 @@ version are on the [releases page](https://github.com/Clipline-CC/clipline-cloud
 
 Clipline Cloud can fetch cover art, banners, and icons for the games your clips report from
 SteamGridDB. Get a free key from [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api),
-set `CLIPLINE_STEAMGRIDDB_API_KEY` in `.env` (or point `CLIPLINE_STEAMGRIDDB_API_KEY_FILE` at a
-secret file readable by UID `10001`), and recreate the container with `docker compose up -d`. Without
+set `CLIPLINE_STEAMGRIDDB_API_KEY` in `.env`, and recreate the container with
+`docker compose up -d`. Without
 a key, games show their name and a colored initial instead.
 
 ## More detail

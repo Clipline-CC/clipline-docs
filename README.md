@@ -27,7 +27,7 @@ npm run build
 The site is configured for:
 
 ```text
-https://dain98.github.io/clipline-docs/
+https://clipline-cc.github.io/clipline-docs/
 ```
 
 GitHub Pages needs to be set to **Settings > Pages > Build and deployment > Source > GitHub Actions**. After that, pushes to `main` deploy through `.github/workflows/deploy.yml`.

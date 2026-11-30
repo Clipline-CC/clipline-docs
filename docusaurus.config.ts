@@ -14,9 +14,9 @@ export default async function createConfig(): Promise<Config> {
     title: 'Clipline',
     tagline: 'Documentation for Clipline',
     favicon: 'img/clipline-mark.svg',
-    url: 'https://dain98.github.io',
+    url: 'https://clipline-cc.github.io',
     baseUrl: '/clipline-docs/',
-    organizationName: 'dain98',
+    organizationName: 'Clipline-CC',
     projectName: 'clipline-docs',
     deploymentBranch: 'gh-pages',
     trailingSlash: false,
@@ -42,7 +42,7 @@ export default async function createConfig(): Promise<Config> {
           docs: {
             routeBasePath: '/',
             sidebarPath: './sidebars.ts',
-            editUrl: 'https://github.com/dain98/clipline-docs/edit/main/',
+            editUrl: 'https://github.com/Clipline-CC/clipline-docs/edit/main/',
             remarkPlugins: [[remarkCloudRelease, {release: cloudRelease}]],
           },
           blog: false,
@@ -71,7 +71,7 @@ export default async function createConfig(): Promise<Config> {
             label: 'Docs',
           },
           {
-            href: 'https://github.com/dain98/clipline-docs',
+            href: 'https://github.com/Clipline-CC/clipline-docs',
             label: 'Docs GitHub',
             position: 'right',
           },
@@ -131,7 +131,7 @@ export default async function createConfig(): Promise<Config> {
               },
               {
                 label: 'Docs repository',
-                href: 'https://github.com/dain98/clipline-docs',
+                href: 'https://github.com/Clipline-CC/clipline-docs',
               },
             ],
           },

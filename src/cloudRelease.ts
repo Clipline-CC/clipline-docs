@@ -3,7 +3,7 @@
 // Docs pages write `@@CLOUD_VERSION@@` (for example `1.3.8`), `@@CLOUD_MINOR@@` (`1.3`), or
 // `@@CLOUD_TAG@@` (`v1.3.8`) instead of a hard-coded release. The build resolves the latest GitHub
 // release of Clipline-CC/clipline-cloud once and substitutes it in text, inline code, code blocks,
-// and link URLs, so the docs never go stale when a new server release ships. The resolved release is
+// and link URLs (write `@@!CLOUD_VERSION@@` to show a token literally), so the docs never go stale when a new server release ships. The resolved release is
 // also written to `cloud-release.json` in the site output so the scheduled deploy workflow can tell
 // whether the published site is behind the latest release.
 
@@ -80,7 +80,9 @@ function substitute(value: string, release: CloudRelease): string {
   return value
     .replace(/@@CLOUD_VERSION@@/g, release.version)
     .replace(/@@CLOUD_MINOR@@/g, release.minor)
-    .replace(/@@CLOUD_TAG@@/g, release.tag);
+    .replace(/@@CLOUD_TAG@@/g, release.tag)
+    // `@@!CLOUD_VERSION@@` is the escape for showing a token literally, as the docs about tokens do.
+    .replace(/@@!CLOUD_(VERSION|MINOR|TAG)@@/g, '@@CLOUD_$1@@');
 }
 
 type MdastNode = {
